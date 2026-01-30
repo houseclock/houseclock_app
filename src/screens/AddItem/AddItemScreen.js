@@ -9,7 +9,7 @@ import { useRoom } from '../../context/RoomContext';
 
 import { useItems } from '../../context/ItemContext';
 // ...
-export default function AddItemScreen({ navigation }) {
+export default function AddItemScreen({ navigation, route }) {
     const { activeProperty } = useProperty();
     const { getRoomsByProperty } = useRoom();
     const { addItem } = useItems();
@@ -62,6 +62,7 @@ export default function AddItemScreen({ navigation }) {
                         onSubmit={handleSubmit}
                         loading={loading}
                         roomOptions={roomOptions}
+                        initialRoomId={route.params?.initialRoomId}
                     />
                 </ScrollView>
             </KeyboardAvoidingView>

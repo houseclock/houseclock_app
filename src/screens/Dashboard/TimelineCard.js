@@ -5,9 +5,10 @@ import { spacing } from '../../theme/spacing';
 import { CustomText } from '../../components/CustomText';
 import { CustomCard } from '../../components/CustomCard';
 import { Feather } from '@expo/vector-icons';
+import { isTaskOverdue } from '../../utils/dateUtils';
 
 export const TimelineCard = ({ task, onPress }) => {
-    const isOverdue = task.status === 'overdue';
+    const isOverdue = isTaskOverdue(task.nextDue);
     const statusColor = isOverdue ? colors.danger : colors.textSecondary;
 
     return (

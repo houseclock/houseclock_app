@@ -7,18 +7,22 @@ import { RoomProvider } from './src/context/RoomContext';
 import { ItemProvider } from './src/context/ItemContext';
 import { MaintenanceProvider } from './src/context/MaintenanceContext';
 
+import { AuthProvider } from './src/context/AuthContext';
+
 export default function App() {
   return (
     <SafeAreaProvider>
-      <PropertyProvider>
-        <RoomProvider>
-          <ItemProvider>
-            <MaintenanceProvider>
-              <AppNavigator />
-            </MaintenanceProvider>
-          </ItemProvider>
-        </RoomProvider>
-      </PropertyProvider>
+      <AuthProvider>
+        <PropertyProvider>
+          <RoomProvider>
+            <ItemProvider>
+              <MaintenanceProvider>
+                <AppNavigator />
+              </MaintenanceProvider>
+            </ItemProvider>
+          </RoomProvider>
+        </PropertyProvider>
+      </AuthProvider>
       <StatusBar style="auto" />
     </SafeAreaProvider>
   );

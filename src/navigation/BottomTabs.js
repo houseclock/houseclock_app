@@ -2,11 +2,10 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Feather } from '@expo/vector-icons';
 import DashboardScreen from '../screens/Dashboard/DashboardScreen';
-import AddItemScreen from '../screens/AddItem/AddItemScreen';
-import SearchScreen from '../screens/SearchScreen';
+import AllItemsScreen from '../screens/AllItems/AllItemsScreen';
+import FutureScreen from '../screens/FutureScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import { colors } from '../theme/colors';
-import { spacing } from '../theme/spacing';
 import { typography } from '../theme/typography';
 import { Platform } from 'react-native';
 
@@ -52,19 +51,19 @@ export default function BottomTabs() {
                 }}
             />
             <Tab.Screen
-                name="Add"
-                component={AddItemScreen}
+                name="AllItems"
+                component={AllItemsScreen}
                 options={{
-                    tabBarIcon: ({ color, size }) => <Feather name="plus-circle" size={size} color={color} />,
-                    tabBarLabel: 'Add Item'
+                    tabBarIcon: ({ color, size }) => <Feather name="list" size={size} color={color} />,
+                    tabBarLabel: 'All Items'
                 }}
             />
             <Tab.Screen
-                name="Search"
-                component={SearchScreen}
+                name="Future"
+                component={FutureScreen}
                 options={{
-                    tabBarIcon: ({ color, size }) => <Feather name="search" size={size} color={color} />,
-                    tabBarLabel: 'Search'
+                    tabBarIcon: ({ color, size }) => <Feather name="grid" size={size} color={color} />,
+                    tabBarLabel: 'Tools'
                 }}
             />
             <Tab.Screen

@@ -11,6 +11,12 @@ export const useFetchItems = (propertyId) => {
         // Removing delay for instant updates which is better UX for "add item" verification
         if (propertyId) {
             const filtered = getItemsByProperty(propertyId);
+            // Sort by createdAt descending (newest first)
+            filtered.sort((a, b) => {
+                const dateA = a.createdAt ? new Date(a.createdAt) : new Date(0);
+                const dateB = b.createdAt ? new Date(b.createdAt) : new Date(0);
+                return dateB - dateA;
+            });
             setItems(filtered);
         } else {
             setItems([]);
@@ -18,7 +24,26 @@ export const useFetchItems = (propertyId) => {
         setLoading(false);
     }, [propertyId, allItems]); // Re-run when context items change
 
-    return { items, loading };
+    const refresh = () => {
+        setLoading(true);
+        if (propertyId) {
+            setTimeout(() => {
+                const filtered = getItemsByProperty(propertyId);
+                // Sort by createdAt descending (newest first)
+                filtered.sort((a, b) => {
+                    const dateA = a.createdAt ? new Date(a.createdAt) : new Date(0);
+                    const dateB = b.createdAt ? new Date(b.createdAt) : new Date(0);
+                    return dateB - dateA;
+                });
+                setItems(filtered);
+                setLoading(false);
+            }, 800);
+        } else {
+            setLoading(false);
+        }
+    };
+
+    return { items, loading, refresh };
 };
 
 export const useItemDetail = (itemId) => {

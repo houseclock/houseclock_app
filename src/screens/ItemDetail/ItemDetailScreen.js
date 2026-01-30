@@ -8,6 +8,7 @@ import { CustomCard } from '../../components/CustomCard';
 import { useItemDetail } from '../../services/api_hooks/item_hooks';
 import { CustomButton } from '../../components/CustomButton';
 import { Feather } from '@expo/vector-icons';
+import { isTaskOverdue } from '../../utils/dateUtils';
 
 const MetaRow = ({ icon, label, value }) => (
     <View style={styles.metaRow}>
@@ -103,28 +104,35 @@ export default function ItemDetailScreen({ route, navigation }) {
                     </View>
 
                     {itemTasks.length > 0 ? (
-                        itemTasks.map(task => (
-                            <View key={task.id} style={styles.taskRow}>
-                                <View style={{ flex: 1 }}>
-                                    <CustomText weight="medium">{task.title}</CustomText>
-                                    <CustomText variant="caption" color={colors.textSecondary}>
-                                        Due: {new Date(task.nextDue).toLocaleDateString()}
-                                    </CustomText>
-                                </View>
-                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                                    <View style={styles.frequencyBadge}>
-                                        <CustomText variant="caption" color={colors.primary}>
-                                            {task.frequencyMonths === 1 ? 'Monthly' :
-                                                task.frequencyMonths === 3 ? 'Quarterly' :
-                                                    task.frequencyMonths === 6 ? 'Biannually' : 'Yearly'}
+                        itemTasks.map(task => {
+                            const isOverdue = isTaskOverdue(task.nextDue) && task.status !== 'completed';
+
+                            return (
+                                <View key={task.id} style={[styles.taskRow, isOverdue && styles.taskRowOverdue]}>
+                                    <View style={{ flex: 1 }}>
+                                        <CustomText weight="medium" color={isOverdue ? colors.danger : colors.text}>
+                                            {task.title}
+                                        </CustomText>
+                                        <CustomText variant="caption" color={isOverdue ? colors.danger : colors.textSecondary}>
+                                            {isOverdue ? 'Overdue: ' : 'Due: '}
+                                            {new Date(task.nextDue).toLocaleDateString()}
                                         </CustomText>
                                     </View>
-                                    <TouchableOpacity onPress={() => setSelectedTaskId(task.id)}>
-                                        <Feather name="settings" size={20} color={colors.textSecondary} />
-                                    </TouchableOpacity>
+                                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                                        <View style={[styles.frequencyBadge, isOverdue && styles.frequencyBadgeOverdue]}>
+                                            <CustomText variant="caption" color={isOverdue ? colors.danger : colors.primary}>
+                                                {task.frequencyMonths === 1 ? 'Monthly' :
+                                                    task.frequencyMonths === 3 ? 'Quarterly' :
+                                                        task.frequencyMonths === 6 ? 'Biannually' : 'Yearly'}
+                                            </CustomText>
+                                        </View>
+                                        <TouchableOpacity onPress={() => setSelectedTaskId(task.id)}>
+                                            <Feather name="settings" size={20} color={colors.textSecondary} />
+                                        </TouchableOpacity>
+                                    </View>
                                 </View>
-                            </View>
-                        ))
+                            );
+                        })
                     ) : (
                         <CustomText variant="bodySmall" color={colors.textSecondary} style={{ fontStyle: 'italic' }}>
                             No maintenance tasks scheduled.
@@ -249,6 +257,14 @@ const styles = StyleSheet.create({
     },
     metaLabel: {
         marginLeft: 8,
+    },
+    taskRowOverdue: {
+        backgroundColor: '#FEF2F2', // Light red
+        marginHorizontal: -spacing.screenPadding,
+        paddingHorizontal: spacing.screenPadding,
+    },
+    frequencyBadgeOverdue: {
+        backgroundColor: '#FECACA',
     },
     sectionHeader: { // Re-using or defining if missing
         marginBottom: spacing.medium,

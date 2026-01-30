@@ -32,6 +32,7 @@ yarn-error.*
 
 # local env files
 .env*.local
+DND.txt
 
 # typescript
 *.tsbuildinfo

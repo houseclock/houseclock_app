@@ -17,10 +17,10 @@ const CATEGORIES = [
     { label: 'Other', value: 'Other' },
 ];
 
-export const ItemForm = ({ onSubmit, loading, roomOptions }) => {
+export const ItemForm = ({ onSubmit, loading, roomOptions, initialRoomId }) => {
     const [name, setName] = useState('');
     const [category, setCategory] = useState('');
-    const [roomId, setRoomId] = useState('');
+    const [roomId, setRoomId] = useState(initialRoomId || '');
     const [date, setDate] = useState('');
     const [warrantyMonths, setWarrantyMonths] = useState('');
     const [image, setImage] = useState(null);

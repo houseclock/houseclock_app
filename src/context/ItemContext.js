@@ -18,6 +18,7 @@ export const ItemProvider = ({ children }) => {
         const itemWithId = {
             ...newItem,
             id: `item_${Date.now()}`,
+            createdAt: new Date().toISOString(),
             image: newItem.image ? newItem.image : null // Handle image logic
         };
         setItems(prev => [...prev, itemWithId]);

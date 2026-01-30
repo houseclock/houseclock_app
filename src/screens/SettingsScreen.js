@@ -1,18 +1,19 @@
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { useAuth } from '../context/AuthContext';
 import { colors } from '../theme/colors';
 import { spacing } from '../theme/spacing';
 import { CustomHeader } from '../components/CustomHeader';
 import { CustomText } from '../components/CustomText';
 import { Feather } from '@expo/vector-icons';
 
-const SettingsItem = ({ icon, title, subtitle, onPress }) => (
+const SettingsItem = ({ icon, title, subtitle, onPress, textColor, iconColor }) => (
     <TouchableOpacity style={styles.item} onPress={onPress}>
         <View style={styles.iconBox}>
-            <Feather name={icon} size={20} color={colors.primary} />
+            <Feather name={icon} size={20} color={iconColor || colors.primary} />
         </View>
         <View style={styles.content}>
-            <CustomText variant="body" weight="medium">{title}</CustomText>
+            <CustomText variant="body" weight="medium" style={textColor ? { color: textColor } : {}}>{title}</CustomText>
             {subtitle && <CustomText variant="caption" color={colors.textSecondary}>{subtitle}</CustomText>}
         </View>
         <Feather name="chevron-right" size={20} color={colors.textTertiary} />
@@ -20,6 +21,7 @@ const SettingsItem = ({ icon, title, subtitle, onPress }) => (
 );
 
 export default function SettingsScreen({ navigation }) {
+    const { logout } = useAuth();
     return (
         <View style={styles.container}>
             <CustomHeader title="Settings" />
@@ -41,6 +43,31 @@ export default function SettingsScreen({ navigation }) {
                     title="Notifications"
                     subtitle="Reminder settings"
                     onPress={() => { }}
+                />
+                <SettingsItem
+                    icon="log-out"
+                    title="Sign Out"
+                    subtitle="Log out of your account"
+                    onPress={() => {
+                        Alert.alert(
+                            "Sign Out",
+                            "Are you sure you want to sign out?",
+                            [
+                                { text: "Cancel", style: "cancel" },
+                                {
+                                    text: "Sign Out",
+                                    style: "destructive",
+                                    onPress: async () => {
+                                        try {
+                                            await logout();
+                                        } catch (error) {
+                                            Alert.alert("Error", "Failed to sign out");
+                                        }
+                                    }
+                                }
+                            ]
+                        );
+                    }}
                 />
             </View>
 

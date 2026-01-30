@@ -8,16 +8,14 @@ import { CustomCard } from '../../components/CustomCard';
 import { useProperty } from '../../context/PropertyContext';
 import { useDashboardStats } from '../../services/api_hooks/dashboard_hooks';
 import { Feather } from '@expo/vector-icons';
+import { isTaskOverdue } from '../../utils/dateUtils';
 
 export default function UrgentActionsScreen({ navigation }) {
     const { activeProperty } = useProperty();
     const { items, tasks } = useDashboardStats(activeProperty?.id);
 
     // Filter Overdue Tasks
-    const overdueTasks = tasks.filter(t => {
-        const dueDate = new Date(t.nextDue);
-        return dueDate < new Date() && t.status !== 'completed';
-    });
+    const overdueTasks = tasks.filter(t => isTaskOverdue(t.nextDue) && t.status !== 'completed');
 
     // Filter Expiring Warranties (next 30 days)
     const expiringWarranties = items.filter(i => {
@@ -52,7 +50,11 @@ export default function UrgentActionsScreen({ navigation }) {
                         overdueTasks.map(task => {
                             const relatedItem = items.find(i => i.id === task.itemId);
                             return (
-                                <CustomCard key={task.id} style={styles.card} onPress={() => navigation.navigate('ItemDetail', { itemId: task.itemId })}>
+                                <CustomCard
+                                    key={task.id}
+                                    style={[styles.card, { backgroundColor: '#FEF2F2', borderColor: '#FECACA', borderWidth: 1 }]}
+                                    onPress={() => navigation.navigate('ItemDetail', { itemId: task.itemId })}
+                                >
                                     <View style={styles.row}>
                                         <View style={styles.textContainer}>
                                             <CustomText weight="bold">{task.title}</CustomText>

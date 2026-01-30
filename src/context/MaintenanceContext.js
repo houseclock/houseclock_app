@@ -16,6 +16,7 @@ export const MaintenanceProvider = ({ children }) => {
         const taskWithId = {
             ...newTask,
             id: `task_${Date.now()}`,
+            createdAt: new Date().toISOString(),
             status: 'pending'
         };
         setTasks(prev => [...prev, taskWithId]);

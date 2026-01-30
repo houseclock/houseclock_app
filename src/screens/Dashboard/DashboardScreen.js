@@ -14,24 +14,15 @@ import { Feather } from '@expo/vector-icons';
 import { PropertyBottomSheet } from '../PropertySelector/PropertyBottomSheet';
 import { StatsOverview } from '../../components/StatsOverview';
 import { UrgentAlert } from '../../components/UrgentAlert';
-import { QuickActions } from '../../components/QuickActions';
-
-import { useRoom } from '../../context/RoomContext';
-import { RoomSelector } from '../../components/RoomSelector';
 
 export default function DashboardScreen({ navigation }) {
     const { activeProperty } = useProperty();
-    const { getRoomsByProperty } = useRoom();
     const { stats, tasks, items, loading } = useDashboardStats(activeProperty?.id);
     const [isSheetVisible, setSheetVisible] = useState(false);
     const [refreshing, setRefreshing] = useState(false);
-    const [selectedRoomId, setSelectedRoomId] = useState(null);
 
-    const propertyRooms = activeProperty ? getRoomsByProperty(activeProperty.id) : [];
-
-    const displayedItems = selectedRoomId
-        ? items.filter(item => item.roomId === selectedRoomId)
-        : items;
+    // Show only recently added items (e.g. top 4) or just items
+    const displayedItems = items.slice(0, 4);
 
     // Filter Stats based on selection? User said stats may include room count.
     // For now, keeping stats global property-wide as dashboard summary usually implies whole property.
@@ -47,6 +38,8 @@ export default function DashboardScreen({ navigation }) {
             <CustomHeader
                 title={activeProperty?.name || 'Dashboard'}
                 onTitlePress={() => setSheetVisible(true)}
+                rightIcon="bell"
+                onRightPress={() => navigation.navigate('Reminders')}
             />
 
             <PropertyBottomSheet
@@ -54,61 +47,49 @@ export default function DashboardScreen({ navigation }) {
                 onClose={() => setSheetVisible(false)}
             />
 
-            <View style={{ paddingTop: spacing.medium, backgroundColor: colors.background }}>
-                <RoomSelector
-                    rooms={propertyRooms}
-                    selectedRoomId={selectedRoomId}
-                    onSelectRoom={setSelectedRoomId}
-                    onAddRoom={() => navigation.navigate('AddRoom')}
-                />
-            </View>
-
             <ScrollView
                 contentContainerStyle={styles.content}
                 showsVerticalScrollIndicator={false}
                 refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
             >
                 {/* 2. Urgent Alerts */}
-                {!selectedRoomId && (
-                    <UrgentAlert
-                        stats={stats}
-                        onPress={() => navigation.navigate('UrgentActions')}
-                    />
-                )}
-
-                {/* 3. Key Stats */}
-                {!selectedRoomId && <StatsOverview stats={stats} />}
-
-                {/* 4. Quick Actions */}
-                <QuickActions
-                    onAddItem={() => navigation.navigate('Add')}
-                    onAddMaintenance={() => navigation.navigate('AddMaintenance')}
-                    onViewAll={() => navigation.navigate('Search')}
+                <UrgentAlert
+                    stats={stats}
+                    onPress={() => navigation.navigate('UrgentActions')}
                 />
 
-                {/* 5. Upcoming Maintenance */}
-                {!selectedRoomId && (
-                    <View style={styles.section}>
-                        <CustomText variant="titleSmall" weight="semibold" style={styles.sectionTitle}>
-                            Up Next
-                        </CustomText>
-                        <TimelineList
-                            tasks={tasks?.slice(0, 5)} // Show top 5
-                            loading={loading}
-                            onPressItem={(task) => {
-                                if (task.itemId) {
-                                    navigation.navigate('ItemDetail', { itemId: task.itemId });
-                                }
-                            }}
-                        />
-                    </View>
-                )}
+                {/* 3. Key Stats */}
+                <StatsOverview stats={stats} />
 
-                {/* 6. Items Grid */}
+                {/* 5. Upcoming Maintenance */}
+                <View style={styles.section}>
+                    <CustomText variant="titleSmall" weight="semibold" style={styles.sectionTitle}>
+                        Up Next
+                    </CustomText>
+                    <TimelineList
+                        tasks={tasks?.slice(0, 5)} // Show top 5
+                        loading={loading}
+                        onPressItem={(task) => {
+                            if (task.itemId) {
+                                navigation.navigate('ItemDetail', { itemId: task.itemId });
+                            }
+                        }}
+                    />
+                </View>
+
+                {/* 6. Recently Added Items */}
                 <View style={styles.section}>
                     <View style={styles.sectionHeader}>
                         <CustomText variant="titleSmall" weight="semibold">
-                            {selectedRoomId ? 'Room Items' : 'All Items'}
+                            Recently Added
+                        </CustomText>
+                        <CustomText
+                            variant="caption"
+                            color={colors.primary}
+                            weight="medium"
+                            onPress={() => navigation.navigate('AllItems')}
+                        >
+                            View All
                         </CustomText>
                     </View>
 
@@ -135,7 +116,7 @@ export default function DashboardScreen({ navigation }) {
                         ))}
                         {displayedItems.length === 0 && (
                             <CustomText color={colors.textSecondary} style={{ fontStyle: 'italic', padding: 8 }}>
-                                No items in this room yet.
+                                No items added yet.
                             </CustomText>
                         )}
                     </View>

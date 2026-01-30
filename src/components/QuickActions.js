@@ -20,7 +20,7 @@ export const QuickActions = ({ onAddMaintenance, onAddItem, onViewAll }) => {
             <View style={styles.row}>
                 <ActionButton icon="tool" label="Add Task" onPress={onAddMaintenance} />
                 <ActionButton icon="plus-circle" label="Add Item" onPress={onAddItem} />
-                <ActionButton icon="grid" label="All Items" onPress={onViewAll} />
+                {onViewAll && <ActionButton icon="grid" label="All Items" onPress={onViewAll} />}
                 {/* Placeholder for 4th action or keep as 3 */}
             </View>
         </View>
